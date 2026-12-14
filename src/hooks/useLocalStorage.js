@@ -13,7 +13,7 @@ export function useLocalStorage(key, initialValue){
 
     useEffect(() => {
         try{
-            window.localStorage.setItem(key, JSON.stringify(setStoredValue));
+            window.localStorage.setItem(key, JSON.stringify(storedValue));
         }catch{
             // just ingore 
         }
