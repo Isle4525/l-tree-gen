@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { createPreset } from '../api/presetsApi';
 import { StatusBanner } from '../components/common/StatusBanner';
 import { validateLSystem } from '../utils/lsystem';
+import { DEFAULT_TREE } from '../domain/defaults';
 
 const INITIAL_FORM = {
   name: '',
@@ -12,11 +13,8 @@ const INITIAL_FORM = {
   iterations: '5',
 };
 
-const PRESET_AXIOM = 'X';
-const PRESET_RULES = {
-  X: 'F+[[X]-X]-F[-FX]+X',
-  F: 'FF',
-};
+const PRESET_AXIOM = DEFAULT_TREE.axiom;
+const PRESET_RULES = DEFAULT_TREE.rules;
 function validateForm(form) {
   const errors = {};
   const lSystemValidation = validateLSystem(PRESET_AXIOM, PRESET_RULES);
@@ -129,6 +127,7 @@ export function CreatePage() {
       iterations: Number(form.iterations),
       trunkColor: '#5c4033',
       leafColor: '#2d6a4f',
+      seed: String(Math.floor(1000 + Math.random() * 9000)),
       likes: 0,
       createdAt: new Date().toISOString(),
     };

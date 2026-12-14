@@ -1,38 +1,25 @@
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { TreeCanvas } from '../components/tree/TreeCanvas';
 import { downloadTreePng } from '../utils/exportSprite';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useApp } from '../context/AppContext';
-
-const INITIAL_TREE = {
-  id: '1042',
-  name: 'Классический дуб',
-  biome: 'Oak',
-  axiom: 'X',
-  rules: {
-    X: 'F+[[X]-X]-F[-FX]+X',
-    F: 'FF',
-  },
-  angle: 25,
-  iterations: 5,
-  length: 6,
-  trunkColor: '#5c4033',
-  leafColor: '#2d6a4f',
-};
+import { DEFAULT_TREE } from '../domain/defaults';
 
 export function HomePage() {
-  const [tree, setTree] = useLocalStorage('seedbranch_quick_tree', INITIAL_TREE);
+  const [storedTree, setTree] = useLocalStorage('seedbranch_quick_tree', DEFAULT_TREE);
+  const tree = { ...DEFAULT_TREE, ...storedTree, seed: storedTree.seed ?? storedTree.id ?? DEFAULT_TREE.seed };
   const { preferences, updatePreference } = useApp();
+  const [randomKeyEnabled, setRandomKeyEnabled] = useState(true);
 
   const handleRandomSeed = useCallback(() => {
     const randomSeed = String(Math.floor(1000 + Math.random() * 9000));
-    setTree((prev) => ({ ...prev, id: randomSeed }));
+    setTree((prev) => ({ ...prev, seed: randomSeed }));
   }, [setTree]);
 
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA') {
+      if (!randomKeyEnabled || event.target.matches('input, textarea, select, button, [contenteditable="true"]')) {
         return;
       }
       if (event.key.toLowerCase() === 'r') {
@@ -44,7 +31,7 @@ export function HomePage() {
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [handleRandomSeed]);
+  }, [handleRandomSeed, randomKeyEnabled]);
 
   return (
     <section className="grid items-center gap-8 py-4 md:grid-cols-2">
@@ -56,7 +43,7 @@ export function HomePage() {
           Процедурные 2D-деревья по детерминированному сиду
         </h1>
         <p className="text-zinc-600 dark:text-zinc-400">
-          Генерируйте растительность для 2D-игр на базе L-систем. Один и тот же сид всегда создает идентичное дерево, готовое к экспорту в прозрачный PNG-спрайт.
+          Создавайте процедурные L-системные деревья для 2D-игр и экспортируйте результат в прозрачный PNG-спрайт.
         </p>
 
         <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -65,7 +52,7 @@ export function HomePage() {
             onClick={handleRandomSeed}
             className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 dark:bg-emerald-700"
           >
-            Случайный сид (#{tree.id})
+            Случайный сид (#{tree.seed})
           </button>
 
           <Link
@@ -109,7 +96,10 @@ export function HomePage() {
         </div>
 
         <p className="text-xs text-zinc-500">
-          Нажмите клавишу <kbd className="rounded border border-zinc-300 px-1.5 py-0.5 font-mono dark:border-zinc-700">R</kbd> для генерации нового сида.
+          <label className="inline-flex cursor-pointer items-center gap-2">
+            <input type="checkbox" checked={randomKeyEnabled} onChange={(event) => setRandomKeyEnabled(event.target.checked)} />
+            Клавиша R меняет сид
+          </label>
         </p>
       </div>
 
@@ -121,7 +111,7 @@ export function HomePage() {
           pixelArt={preferences.pixelArt}
         />
         <p className="font-mono text-xs text-zinc-500">
-          Seed: #{tree.id} · Угол: {tree.angle}° · Итераций: {tree.iterations}
+          Seed: #{tree.seed} · Угол: {tree.angle}° · Итераций: {tree.iterations}
         </p>
       </div>
     </section>

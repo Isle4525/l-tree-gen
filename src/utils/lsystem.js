@@ -1,4 +1,6 @@
-import { createSeededRandom } from './prng';
+import { turtle } from '../domain/turtle';
+import { renderSegments } from '../infra/canvasRenderer';
+import { DEFAULT_TREE } from '../domain/defaults';
 
 const MAX_STRING_LENGTH = 80000;
 const ALLOWED_CHARS_REGEX = /^[FXY+\-[\]]+$/;
@@ -86,16 +88,8 @@ export function drawTreeOnCanvas(canvas, config, options = {}) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  const {
-    id = '1042',
-    axiom = 'X',
-    rules = { X: 'F+[[X]-X]-F[-FX]+X', F: 'FF' },
-    angle = 25,
-    iterations = 5,
-    length = 6,
-    trunkColor = '#5c4033',
-    leafColor = '#2d6a4f',
-  } = config;
+  config = { ...DEFAULT_TREE, ...config, seed: config.seed ?? config.id ?? DEFAULT_TREE.seed };
+  const { axiom, rules, iterations } = config;
 
   const {
     showGrid = false,
@@ -130,73 +124,5 @@ export function drawTreeOnCanvas(canvas, config, options = {}) {
   }
 
   const sequence = precomputedSequence || expandLSystem(axiom, rules, iterations);
-  const rand = createSeededRandom(id);
-
-  // scale releatively  basic size 320px, 64px and 512px look identity
-  const scale = width / 320;
-  const baseStep = (Number(length) || 6) * scale * (5 / Math.max(Number(iterations) || 1, 2));
-  const baseAngleRad = ((Number(angle) || 25) * Math.PI) / 180;
-
-  let x = width / 2;
-  let y = height * 0.94;
-  let currentAngle = -Math.PI / 2; // Направление строго вверх
-  let branchDepth = 0;
-  const stack = [];
-
-  ctx.lineCap = pixelArt ? 'butt' : 'round';
-
-  for (let i = 0; i < sequence.length; i += 1) {
-    const cmd = sequence[i];
-
-    if (cmd === 'F') {
-      const step = baseStep * (0.85 + rand() * 0.3);
-      const nextX = x + Math.cos(currentAngle) * step;
-      const nextY = y + Math.sin(currentAngle) * step;
-
-      ctx.strokeStyle = branchDepth >= 3 ? leafColor : trunkColor;
-      ctx.lineWidth = Math.max(1, (6 - branchDepth * 0.85) * scale);
-
-      ctx.beginPath();
-      ctx.moveTo(pixelArt ? Math.round(x) : x, pixelArt ? Math.round(y) : y);
-      ctx.lineTo(pixelArt ? Math.round(nextX) : nextX, pixelArt ? Math.round(nextY) : nextY);
-      ctx.stroke();
-
-      x = nextX;
-      y = nextY;
-    } else if (cmd === '+') {
-      currentAngle += baseAngleRad * (0.9 + rand() * 0.2);
-    } else if (cmd === '-') {
-      currentAngle -= baseAngleRad * (0.9 + rand() * 0.2);
-    } else if (cmd === '[') {
-      stack.push({ x, y, currentAngle, branchDepth });
-      branchDepth += 1;
-    } else if (cmd === ']') {
-      // draw leaffs 
-      if (branchDepth >= 2) {
-        const radius = Math.max(1.5, 2.6 * scale);
-        ctx.fillStyle = leafColor;
-
-        if (pixelArt) {
-          ctx.fillRect(
-            Math.round(x - radius),
-            Math.round(y - radius),
-            Math.ceil(radius * 2),
-            Math.ceil(radius * 2),
-          );
-        } else {
-          ctx.beginPath();
-          ctx.arc(x, y, radius, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      const savedState = stack.pop();
-      if (savedState) {
-        x = savedState.x;
-        y = savedState.y;
-        currentAngle = savedState.currentAngle;
-        branchDepth = savedState.branchDepth;
-      }
-    }
-  }
+  renderSegments(ctx, turtle(config, sequence), config, { pixelArt });
 }
