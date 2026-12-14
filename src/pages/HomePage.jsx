@@ -63,14 +63,14 @@ export function HomePage() {
           <button
             type="button"
             onClick={handleRandomSeed}
-            className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-600 focus:outline-2 focus:outline-offset-2 focus:outline-emerald-500 dark:bg-emerald-600"
+            className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 dark:bg-emerald-700"
           >
             Случайный сид (#{tree.id})
           </button>
 
           <Link
             to={`/tree/${tree.id}`}
-            className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold transition hover:bg-zinc-100 focus:outline-2 focus:outline-offset-2 focus:outline-emerald-500 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800"
+            className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold transition hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800"
           >
             Открыть в редакторе
           </Link>
@@ -80,7 +80,7 @@ export function HomePage() {
             onClick={() =>
               downloadTreePng(tree, { resolution: 256, pixelArt: preferences.pixelArt })
             }
-            className="rounded-lg px-3 py-2 text-sm font-semibold text-emerald-700 hover:underline dark:text-emerald-400"
+            className="rounded-lg px-3 py-2 text-sm font-semibold text-emerald-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 dark:text-emerald-400"
           >
             Быстрый PNG
           </button>
@@ -92,7 +92,7 @@ export function HomePage() {
               type="checkbox"
               checked={preferences.pixelArt}
               onChange={(e) => updatePreference('pixelArt', e.target.checked)}
-              className="h-4 w-4 rounded border-zinc-300 text-emerald-600 focus:ring-emerald-500"
+              className="h-4 w-4 rounded border-zinc-300 text-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
             />
             Режим Pixel-Art
           </label>
@@ -102,7 +102,7 @@ export function HomePage() {
               type="checkbox"
               checked={preferences.showGrid}
               onChange={(e) => updatePreference('showGrid', e.target.checked)}
-              className="h-4 w-4 rounded border-zinc-300 text-emerald-600 focus:ring-emerald-500"
+              className="h-4 w-4 rounded border-zinc-300 text-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
             />
             Сетка холста
           </label>

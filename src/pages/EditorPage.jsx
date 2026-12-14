@@ -92,9 +92,9 @@ export default function EditorPage() {
             type="button"
             aria-pressed={saved}
             onClick={() => toggleSaved(tree.id)}
-            className={`rounded-lg border px-4 py-2 text-sm font-semibold transition focus:outline-2 focus:outline-offset-2 focus:outline-emerald-500 ${
+            className={`rounded-lg border px-4 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 ${
               saved
-                ? 'border-emerald-600 bg-emerald-700 text-white dark:bg-emerald-600'
+                ? 'border-emerald-600 bg-emerald-700 text-white dark:bg-emerald-700'
                 : 'border-zinc-300 bg-white hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800'
             }`}
           >
@@ -104,7 +104,7 @@ export default function EditorPage() {
           <button
             type="button"
             onClick={() => setIsExportOpen(true)}
-            className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-600 focus:outline-2 focus:outline-offset-2 focus:outline-emerald-500 dark:bg-emerald-600"
+            className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 dark:bg-emerald-700"
           >
             Экспорт спрайта
           </button>
@@ -133,14 +133,14 @@ export default function EditorPage() {
                   type="text"
                   value={tree.id}
                   onChange={(e) => updateField('id', e.target.value)}
-                  className="w-full rounded-lg border border-zinc-300 bg-transparent px-3 py-1.5 font-mono text-sm focus:border-emerald-500 focus:outline-none dark:border-zinc-700"
+                  className="w-full rounded-lg border border-zinc-300 bg-transparent px-3 py-1.5 font-mono text-sm focus-visible:border-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 dark:border-zinc-700"
                 />
                 <button
                   type="button"
                   onClick={() =>
                     updateField('id', String(Math.floor(1000 + Math.random() * 9000)))
                   }
-                  className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                  className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-semibold hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 dark:border-zinc-700 dark:hover:bg-zinc-800"
                 >
                   Рандом
                 </button>
@@ -184,7 +184,7 @@ export default function EditorPage() {
                   type="color"
                   value={tree.trunkColor}
                   onChange={(e) => updateField('trunkColor', e.target.value)}
-                  className="h-9 w-full cursor-pointer rounded border border-zinc-300 bg-transparent dark:border-zinc-700"
+                  className="h-9 w-full cursor-pointer rounded border border-zinc-300 bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 dark:border-zinc-700"
                 />
               </label>
 
@@ -196,7 +196,7 @@ export default function EditorPage() {
                   type="color"
                   value={tree.leafColor}
                   onChange={(e) => updateField('leafColor', e.target.value)}
-                  className="h-9 w-full cursor-pointer rounded border border-zinc-300 bg-transparent dark:border-zinc-700"
+                  className="h-9 w-full cursor-pointer rounded border border-zinc-300 bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 dark:border-zinc-700"
                 />
               </label>
             </div>
@@ -207,7 +207,7 @@ export default function EditorPage() {
                   type="checkbox"
                   checked={preferences.pixelArt}
                   onChange={(e) => updatePreference('pixelArt', e.target.checked)}
-                  className="h-4 w-4 rounded border-zinc-300 text-emerald-600"
+                  className="h-4 w-4 rounded border-zinc-300 text-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
                 />
                 Режим Pixel-Art
               </label>
@@ -217,7 +217,7 @@ export default function EditorPage() {
                   type="checkbox"
                   checked={preferences.showGrid}
                   onChange={(e) => updatePreference('showGrid', e.target.checked)}
-                  className="h-4 w-4 rounded border-zinc-300 text-emerald-600"
+                  className="h-4 w-4 rounded border-zinc-300 text-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
                 />
                 Показывать сетку
               </label>
