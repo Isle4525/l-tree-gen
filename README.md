@@ -93,3 +93,33 @@ flowchart LR
 
 Запустите `npm test`. Набор покрывает PRNG и правила L-системы, геометрию turtle без DOM, работу `useAsync`, маршрутизацию, каталог, ввод, доступность клавиатуры и экспорт. Последняя проверка: 10 файлов, 38 тестов пройдены.
 
+## Распределение задач в команде
+
+Разработка разделена на два основных направления: архитектура, математическое ядро и управление состоянием (**Isle4525**) и пользовательский интерфейс, стилизация, доступность и наполнение данных (**zhakonbek**).
+
+| Критерий ТЗ | Описание реализации | Ответственный |
+| :--- | :--- | :---: |
+| **Setup & Infra** | Инициализация Vite, Tailwind CSS v4, ESLint, Vitest, настройка `concurrently` + `json-server` | **Isle4525** |
+| **Данные и деплой** | Наполнение `db.json` (10–15 пресетов по биомам) и деплой проекта | **zhakonbek** |
+| **F1** (Компоненты) | Ядро и редактор: `TreeCanvas`, `Inspector`, `ParameterSlider`, `ExportModal`, `ErrorBoundary` | **Isle4525** |
+| **F1** (Компоненты) | Интерфейс и каталог: `Header`, `Layout`, `PresetCard`, `FilterBar`, `SearchInput`, `StatusBanner` | **zhakonbek** |
+| **F2** (`useState`) | Поиск по названию и сиду, фильтрация по биомам, сортировка и управление избранным | **zhakonbek** |
+| **F3** (`useEffect`) | Отрисовка `<canvas>`, отключаемый хоткей `R` (с cleanup) и отмена запросов в `useAsync` | **Isle4525** |
+| **F3** (`useEffect`) | Загрузка списка пресетов и работа таймера в `useDebounce` с очисткой | **zhakonbek** |
+| **F4** (`Context API`) | `AppContext` и `AppProvider`: настройки холста, синхронизация избранного, валидация `localStorage` | **Isle4525** |
+| **F4** (`Context API`) | Переключение светлой/тёмной темы в `Header` (`toggleTheme`) и настройка `@custom-variant dark` | **zhakonbek** |
+| **F5** (Роутинг) | Конфигурация `BrowserRouter` (`App.jsx`), маршруты `/` и `/tree/:id` (статусы загрузки и 404) | **Isle4525** |
+| **F5** (Роутинг) | Навигация в `Header` (`NavLink`, `aria-current="page"`), skip-link и маршруты `/presets`, `/saved`, `/create`, `*` | **zhakonbek** |
+| **F6** (Форма) | Контролируемая форма `/create` с валидацией через `validateLSystem`, блокировкой кнопки и `POST`-запросом | **zhakonbek** |
+| **F7** (REST API) | Клиент `presetsApi.js`, обработка `loading`, `error` и `not-found` в редакторе `/tree/:id` | **Isle4525** |
+| **F7** (REST API) | Интеграция API в каталоге `/presets` и `/saved`, отображение состояний через `StatusBanner` | **zhakonbek** |
+| **F8** (Хуки) | Реализация кастомных хуков `useAsync` (с `AbortController` и `refetch`), `useLocalStorage` и `useDebounce` | **Isle4525** |
+| **F9** (Оптимизация) | `useMemo` для кэширования развёртки L-системы и `React.lazy` + `Suspense` для `EditorPage` | **Isle4525** |
+| **F9** (Оптимизация) | `React.memo` для `PresetCard` (переход по `<Link>` без лишних коллбэков) и debounce поиска | **zhakonbek** |
+| **F10** (Паттерн) | Compound Components (`<Inspector>` + `<Inspector.Section>`) и разделение слоёв `domain/turtle.js` / `infra/canvasRenderer.js` | **Isle4525** |
+| **F11** (Адаптив) | Единый стиль на Tailwind CSS, адаптивность и проверка экранов `360px`, `768px` и `1280px` без горизонтального скролла | **zhakonbek** |
+| **F12** (Доступность) | Контрастность ≥ 4.5:1, `focus-visible`, skip-link, модальное окно `<dialog>`, `aria-valuetext` и аудит Lighthouse ≥ 90 | **zhakonbek** |
+| **F12** (Доступность) | Семантика `role="img"` и динамический `aria-label` для процедурного `<canvas>` | **Isle4525** |
+| **Тестирование** | Юнит-тесты ядра (`prng`, `lsystem`, `turtle`), тест хука `useAsync` и компонентный тест `Inspector` | **Isle4525** |
+| **Тестирование** | Тесты навигации (`NavLink`), переключения темы, карточки `PresetCard` и валидации формы `/create` | **zhakonbek** |
+| **Документация и ревью** | Подготовка `README.md`, архитектурного отчёта, презентации и код-ревью Pull Request | **Isle4525** |
