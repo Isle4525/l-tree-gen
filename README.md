@@ -1,17 +1,104 @@
-# React + Vite
+# Sylva — генератор L-системных деревьев
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Sylva — веб-приложение для просмотра каталога процедурных деревьев, настройки параметров генерации и экспорта прозрачных PNG спрайтов. Детерминированный PRNG использует поле `seed`; `id` остаётся идентификатором записи каталога.
 
-Currently, two official plugins are available:
+## Скриншоты
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Главная | Каталог | Загрузка редактора |
+| --- | --- | --- |
+| ![Главная страница](docs/screenshots/home.png) | ![Каталог пресетов](docs/screenshots/catalog.png) | ![Загрузка отдельного чанка редактора](docs/screenshots/editor.png) |
 
-## React Compiler
+Скриншоты показывают главную страницу, поиск и фильтры каталога, а также состояние загрузки лениво подключаемого редактора.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Запуск и команды
 
-## Expanding the ESLint configuration
+Нужен Node.js с npm.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
-# l-tree-gen
+```bash
+npm install
+npm start
+```
+
+`npm start` запускает одновременно `json-server` на `http://localhost:3001` и Vite на `http://localhost:5173`. Данные API берутся из `db.json`.
+
+```bash
+npm test       # тесты Vitest
+npm run build  # production-сборка
+npm run lint   # ESLint
+```
+
+Отдельно можно запустить `npm run server` или `npm run dev`.
+
+## Маршруты
+
+| Путь | Страница |
+| --- | --- |
+| `/` | Быстрая генерация, сид, сетка и PNG экспорт |
+| `/presets` | Каталог с поиском, фильтрами и сортировкой |
+| `/tree/:id` | Редактор записи каталога по её `id` |
+| `/saved` | Сохранённые записи |
+| `/create` | Создание записи каталога |
+| любой другой путь | Страница 404 |
+
+## API
+
+Клиент `src/api/presetsApi.js` обращается к локальному JSON Server. Базовый URL можно изменить через `VITE_API_BASE_URL`.
+
+| Метод | Путь | Назначение |
+| --- | --- | --- |
+| `GET` | `/presets` | Получить записи каталога |
+| `GET` | `/presets/:id` | Получить запись по `id` |
+| `POST` | `/presets` | Создать запись из формы |
+
+Редактирование открытой записи действует только в состоянии страницы редактора. Изменения не отправляются на сервер и не сохраняются после ухода со страницы; `PUT` не реализован. `id` используется для поиска записи, сохранения в избранное и имени JSON/PNG экспорта. Поле редактора меняет `seed`, который определяет PRNG. Старые записи без `seed` получают его из `id`.
+
+## Основные библиотеки и внешний код
+
+- React и React DOM — интерфейс; React Router — маршруты.
+- Vite и Tailwind CSS — сборка и стили.
+- JSON Server и concurrently — локальный API и параллельный запуск процессов.
+- Vitest, jsdom и Testing Library — автоматические тесты.
+- ESLint — статический анализ.
+- Внешних фрагментов исходного кода в приложении нет. Зависимости устанавливаются из npm; изображения интерфейса создаются приложением на Canvas.
+
+## Структура и слои
+
+```mermaid
+flowchart LR
+  Pages[Страницы React] --> API[API presetsApi]
+  Pages --> Hooks[useAsync / useLocalStorage / useDebounce]
+  Pages --> Context[AppContext: тема, избранное, настройки]
+  TreeCanvas[TreeCanvas] --> LSystem[utils/lsystem: раскрытие правил]
+  LSystem --> Turtle[domain/turtle: геометрия]
+  Turtle --> Renderer[infra/canvasRenderer: Canvas]
+  API --> JSON[json-server :3001]
+  TreeCanvas --> Browser[Браузерный Canvas]
+```
+
+### Состояние интерфейса
+
+- `useState` хранит временное состояние конкретной страницы: поля формы и touched-состояния создания, раскрытые разделы `Inspector`, параметры текущей сессии редактора, строку поиска, фильтр и сортировку. Это локальные значения, не нужные остальным страницам.
+- `AppContext` хранит тему, сохранённые `id` и пользовательские настройки отображения (Pixel-Art и сетка). `AppProvider` сохраняет их через `useLocalStorage`, чтобы они переживали переходы между страницами и перезагрузки.
+- `useAsync(fn, deps)` выполняет асинхронную загрузку, предоставляет `loading`, `error`, `data` и отменяет запрос при смене зависимостей или размонтировании.
+
+### Компонентные паттерны и оптимизации
+
+- `Inspector` — compound component: секции `Inspector.Section` используют общий контекст для независимого раскрытия.
+- `useMemo` кеширует раскрытую строку L-системы в редакторе.
+- `React.memo` предотвращает повторный рендер карточки пресета при неизменных props.
+- `React.lazy` загружает редактор отдельным чанком при открытии маршрута.
+- `useDebounce` задерживает фильтрацию каталога на 250 мс, чтобы не пересчитывать список при каждом нажатии клавиши.
+
+## Тестирование
+
+Запустите `npm test`. Набор покрывает PRNG и правила L-системы, геометрию turtle без DOM, работу `useAsync`, маршрутизацию, каталог, ввод, доступность клавиатуры и экспорт. Последняя проверка: 10 файлов, 38 тестов пройдены.
+
+## Ответственность за F-задачи
+
+В истории коммитов автор тестовых заданий F3, F7 и F9 указан как `zhakonbek`. Для остальных F-задач авторство задания в репозитории не зафиксировано.
+
+| Задача | Область | Исполнитель |
+| --- | --- | --- |
+| F3 | Загрузка каталога и debounce | zhakonbek |
+| F7 | Состояния API каталога | zhakonbek |
+| F9 | Карточка пресета и переход в редактор | zhakonbek |
