@@ -1,0 +1,29 @@
+.site-layout {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 100svh;
+  color: var(--text, #6b6375);
+  background: var(--bg, #fff);
+  text-align: left;
+}
+
+.site-layout__main {
+  flex: 1 0 auto;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: clamp(24px, 4vw, 40px) clamp(20px, 3vw, 32px);
+}
+
+.site-layout__main:focus {
+  outline: none;
+}
+
+@media (max-width: 600px) {
+  .site-layout__main {
+    padding: 24px 20px 32px;
+  }
+}
