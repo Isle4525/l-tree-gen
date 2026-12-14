@@ -19,6 +19,19 @@ export async function fetchPresets(signal) {
   return presets;
 }
 
+export async function createPreset(preset, signal) {
+  const response = await fetch(`${API_BASE_URL}/presets`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(preset),
+    signal,
+  });
+
+  return readResponse(response);
+}
+
 export async function fetchPresetById(id, signal) {
   const response = await fetch(
     `${API_BASE_URL}/presets/${encodeURIComponent(id)}`,
