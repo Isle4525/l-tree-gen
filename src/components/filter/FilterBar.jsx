@@ -27,8 +27,9 @@ export function FilterBar({
         <select
           className="filter-bar__select"
           id="preset-biome-filter"
-          value={selectedBiome}
-          onChange={(event) => onBiomeChange(event.target.value)}
+          aria-label="Filter presets by biome"
+          value={selectedBiome || 'all'}
+          onChange={(event) => onBiomeChange?.(event.target.value)}
         >
           <option value="all">All biomes</option>
           {biomes.map((biome) => (
@@ -46,8 +47,9 @@ export function FilterBar({
         <select
           className="filter-bar__select"
           id="preset-sort-order"
+          aria-label="Sort presets"
           value={sortBy}
-          onChange={(event) => onSortChange(event.target.value)}
+          onChange={(event) => onSortChange?.(event.target.value)}
         >
           {SORT_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>

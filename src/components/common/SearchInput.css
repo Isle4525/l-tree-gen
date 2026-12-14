@@ -4,11 +4,11 @@
   gap: 10px;
   width: 100%;
   min-width: 0;
-  min-height: 44px;
+  min-height: 46px;
   padding: 0 12px;
   box-sizing: border-box;
   border: 1px solid var(--border, #e5e4e7);
-  border-radius: 9px;
+  border-radius: 10px;
   color: var(--text, #6b6375);
   background: var(--bg, #fff);
   transition: border-color 150ms ease, box-shadow 150ms ease;
@@ -27,6 +27,7 @@
   stroke: currentColor;
   stroke-width: 1.8;
   stroke-linecap: round;
+  opacity: 0.75;
 }
 
 .search-input__field {
@@ -85,7 +86,18 @@
 }
 
 @media (max-width: 480px) {
+  .search-input {
+    min-height: 44px;
+    padding-inline: 10px;
+  }
+
   .search-input__field {
     font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-input {
+    transition: none;
   }
 }
