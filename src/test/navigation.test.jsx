@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -78,6 +79,21 @@ describe('A1 site navigation', () => {
       .toHaveAttribute('aria-current', 'page');
   });
 
+  it('navigates with the keyboard through the active NavLink', async () => {
+    const user = userEvent.setup();
+    renderApplication('/');
+
+    for (let index = 0; index < 4; index += 1) {
+      await user.tab();
+    }
+
+    const presetsLink = screen.getByRole('link', { name: 'Presets' });
+    expect(presetsLink).toHaveFocus();
+    await user.keyboard('{Enter}');
+
+    expect(screen.getByRole('heading', { name: 'Presets route' })).toBeInTheDocument();
+    expect(presetsLink).toHaveAttribute('aria-current', 'page');
+  });
   it('provides a skip link to the focusable main content', () => {
     renderApplication('/');
 

@@ -43,11 +43,24 @@ describe('CreatePage', () => {
     expect(screen.getByText('Length must be a whole number from 2 to 14.'))
       .toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Create preset' }));
-
-    expect(screen.getByText('Enter a name for the preset.')).toBeInTheDocument();
-    expect(screen.getByText('Enter a biome.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Create preset' })).toBeDisabled();
     expect(createPreset).not.toHaveBeenCalled();
+  });
+
+
+  it('enables submit only after the required form fields are valid', () => {
+    renderCreatePage();
+    const submitButton = screen.getByRole('button', { name: 'Create preset' });
+
+    expect(submitButton).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Preset name'), {
+      target: { value: 'Silver birch' },
+    });
+    fireEvent.change(screen.getByLabelText('Biome'), {
+      target: { value: 'Taiga' },
+    });
+
+    expect(submitButton).toBeEnabled();
   });
 
   it('posts the preset, shows success, and navigates to its editor', async () => {
