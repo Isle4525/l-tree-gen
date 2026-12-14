@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPreset } from '../api/presetsApi';
 import { StatusBanner } from '../components/common/StatusBanner';
+import { validateLSystem } from '../utils/lsystem';
 
 const INITIAL_FORM = {
   name: '',
@@ -11,8 +12,18 @@ const INITIAL_FORM = {
   iterations: '5',
 };
 
+const PRESET_AXIOM = 'X';
+const PRESET_RULES = {
+  X: 'F+[[X]-X]-F[-FX]+X',
+  F: 'FF',
+};
 function validateForm(form) {
   const errors = {};
+  const lSystemValidation = validateLSystem(PRESET_AXIOM, PRESET_RULES);
+
+  if (!lSystemValidation.valid) {
+    errors.lSystem = lSystemValidation.error;
+  }
 
   if (!form.name.trim()) {
     errors.name = 'Enter a name for the preset.';
@@ -66,6 +77,7 @@ export function CreatePage() {
   const [serverError, setServerError] = useState('');
   const [createdPreset, setCreatedPreset] = useState(null);
   const errors = validateForm(form);
+  const isFormValid = Object.keys(errors).length === 0;
 
   useEffect(() => {
     if (!createdPreset) return undefined;
@@ -101,7 +113,7 @@ export function CreatePage() {
     setHasSubmitted(true);
     setServerError('');
 
-    if (Object.keys(errors).length > 0 || isSubmitting || createdPreset) {
+    if (!isFormValid || isSubmitting || createdPreset) {
       return;
     }
 
@@ -110,11 +122,8 @@ export function CreatePage() {
     const preset = {
       name: form.name.trim(),
       biome: form.biome.trim(),
-      axiom: 'X',
-      rules: {
-        X: 'F+[[X]-X]-F[-FX]+X',
-        F: 'FF',
-      },
+      axiom: PRESET_AXIOM,
+      rules: PRESET_RULES,
       length: Number(form.length),
       angle: Number(form.angle),
       iterations: Number(form.iterations),
@@ -295,7 +304,7 @@ export function CreatePage() {
         <button
           className="w-full rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-emerald-600"
           type="submit"
-          disabled={isSubmitting || Boolean(createdPreset)}
+          disabled={!isFormValid || isSubmitting || Boolean(createdPreset)}
         >
           {isSubmitting ? 'Creating preset...' : 'Create preset'}
         </button>

@@ -4,6 +4,7 @@ import '@testing-library/jest-dom/vitest';
 import { MemoryRouter } from 'react-router-dom';
 import Header from '../components/layout/Header';
 import { AppProvider } from '../context/AppProvider';
+import userEvent from '@testing-library/user-event';
 
 function renderHeader() {
   return render(
@@ -52,5 +53,24 @@ describe('theme toggle', () => {
     await waitFor(() => {
       expect(document.documentElement).not.toHaveClass('dark');
     });
+  });
+});
+
+describe('theme keyboard control', () => {
+  it('toggles the theme with Enter and Space on the focused button', async () => {
+    const user = userEvent.setup();
+    renderHeader();
+    const toggle = screen.getByRole('button', { name: 'Toggle color theme' });
+    const initialValue = toggle.getAttribute('aria-pressed');
+
+    for (let index = 0; index < 6; index += 1) {
+      await user.tab();
+    }
+
+    expect(toggle).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(toggle.getAttribute('aria-pressed')).not.toBe(initialValue);
+    await user.keyboard(' ');
+    expect(toggle).toHaveAttribute('aria-pressed', initialValue);
   });
 });

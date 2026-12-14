@@ -1,8 +1,8 @@
-﻿import React from 'react'
+import React from 'react'
+import { Link } from 'react-router-dom'
 
 export const PresetCard = React.memo(function PresetCard({
   preset,
-  onOpen,
   onToggleFavorite,
   isFavorite = false,
 }) {
@@ -105,14 +105,13 @@ export const PresetCard = React.memo(function PresetCard({
         </span>
       </div>
 
-      <button
-        className="preset-card__open min-h-[42px] w-full rounded-[9px] border border-[var(--accent)] bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white transition-[filter,box-shadow] hover:brightness-95 hover:shadow-[var(--shadow)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[var(--accent-border)] motion-reduce:transition-none"
-        type="button"
-        aria-label={`Открыть пресет «${displayName}»`}
-        onClick={() => onOpen?.(preset)}
+      <Link
+        className="preset-card__open inline-flex min-h-[42px] w-full items-center justify-center rounded-[9px] border border-[var(--accent)] bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white no-underline transition-[filter,box-shadow] hover:brightness-95 hover:shadow-[var(--shadow)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[var(--accent-border)] motion-reduce:transition-none"
+        to={`/tree/${id}`}
+        aria-label={'Open preset ' + displayName}
       >
-        Открыть пресет
-      </button>
+        Open preset
+      </Link>
     </article>
   )
 })

@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { fetchPresets } from '../api/presetsApi';
 import { PresetCard } from '../components/list/PresetCard';
 import { useApp } from '../context/AppContext';
 
 export function SavedPage() {
-  const navigate = useNavigate();
   const { savedIds, toggleSaved, isSaved } = useApp();
   const [presets, setPresets] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -71,9 +70,6 @@ export function SavedPage() {
               preset={preset}
               isFavorite={isSaved(preset.id)}
               onToggleFavorite={toggleSaved}
-              onOpen={(selectedPreset) =>
-                navigate(`/tree/${encodeURIComponent(selectedPreset.id)}`)
-              }
             />
           ))}
         </div>

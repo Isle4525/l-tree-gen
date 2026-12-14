@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { fetchPresets } from '../api/presetsApi';
 import { FilterBar } from '../components/filter/FilterBar';
 import { PresetCard } from '../components/list/PresetCard';
@@ -23,7 +22,6 @@ function getSortValue(preset, sortBy) {
 }
 
 export function PresetsPage() {
-  const navigate = useNavigate();
   const { toggleSaved, isSaved } = useApp();
   const [presets, setPresets] = useState([]);
   const [search, setSearch] = useState('');
@@ -132,9 +130,6 @@ export function PresetsPage() {
               preset={preset}
               isFavorite={isSaved(preset.id)}
               onToggleFavorite={toggleSaved}
-              onOpen={(selectedPreset) =>
-                navigate(`/tree/${encodeURIComponent(selectedPreset.id)}`)
-              }
             />
           ))}
         </div>

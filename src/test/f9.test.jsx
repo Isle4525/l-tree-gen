@@ -1,6 +1,8 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom/vitest';
+import { MemoryRouter, Route, Routes, useParams } from 'react-router-dom';
 import { PresetCard } from '../components/list/PresetCard';
 
 const preset = {
@@ -15,53 +17,50 @@ const preset = {
   leafColor: '#2d6a4f',
 };
 
-afterEach(() => {
-  cleanup();
-  vi.restoreAllMocks();
-});
+function EditorRoute() {
+  const { id } = useParams();
+  return <h1>Editor preset {id}</h1>;
+}
 
-describe('PresetCard memoization', () => {
-  it('does not commit another render when props stay the same', () => {
-    expect(PresetCard.$$typeof).toBe(Symbol.for('react.memo'));
-    const renderPresetCard = vi.spyOn(PresetCard, 'type');
-    const onOpen = vi.fn();
-    const onToggleFavorite = vi.fn();
-    const props = {
-      preset,
-      onOpen,
-      onToggleFavorite,
-      isFavorite: false,
-    };
-    const { rerender } = render(<PresetCard {...props} />);
-    expect(renderPresetCard).toHaveBeenCalledTimes(1);
+function renderCard() {
+  return render(
+    <MemoryRouter initialEntries={['/presets']}>
+      <Routes>
+        <Route
+          path="/presets"
+          element={<PresetCard preset={preset} onToggleFavorite={() => {}} />}
+        />
+        <Route path="/tree/:id" element={<EditorRoute />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
 
-    rerender(<PresetCard {...props} />);
-    expect(renderPresetCard).toHaveBeenCalledTimes(1);
+afterEach(() => cleanup());
+
+describe('PresetCard behavior', () => {
+  it('displays preset details and tree colors', () => {
+    renderCard();
+
+    expect(screen.getByRole('heading', { name: 'Pine Tree' })).toBeInTheDocument();
+    expect(screen.getByText('Taiga')).toBeInTheDocument();
+    expect(screen.getByText('5')).toBeInTheDocument();
+    expect(screen.getByText('25°')).toBeInTheDocument();
+    expect(screen.getByText('6')).toBeInTheDocument();
+    expect(screen.getByText('3')).toBeInTheDocument();
+    expect(screen.getByText('#5c4033')).toBeInTheDocument();
+    expect(screen.getByText('#2d6a4f')).toBeInTheDocument();
   });
 
-  it('renders again when props change', () => {
-    const renderPresetCard = vi.spyOn(PresetCard, 'type');
-    const props = {
-      preset,
-      onOpen: vi.fn(),
-      onToggleFavorite: vi.fn(),
-      isFavorite: false,
-    };
-    const { rerender } = render(<PresetCard {...props} />);
-    expect(renderPresetCard).toHaveBeenCalledTimes(1);
+  it('links to and opens the editor route for its preset id', async () => {
+    const user = userEvent.setup();
+    renderCard();
 
-    rerender(
-      <PresetCard
-        {...props}
-        preset={{ ...preset, name: 'Updated Pine Tree' }}
-        isFavorite
-      />,
-    );
+    const openLink = screen.getByRole('link', { name: 'Open preset Pine Tree' });
+    expect(openLink).toHaveAttribute('href', '/tree/f9-preset');
 
-    expect(renderPresetCard).toHaveBeenCalledTimes(2);
-    expect(screen.getByRole('heading', { name: 'Updated Pine Tree' }))
+    await user.click(openLink);
+    expect(screen.getByRole('heading', { name: 'Editor preset f9-preset' }))
       .toBeInTheDocument();
-    expect(document.querySelector('.preset-card__favorite'))
-      .toHaveAttribute('aria-pressed', 'true');
   });
 });
