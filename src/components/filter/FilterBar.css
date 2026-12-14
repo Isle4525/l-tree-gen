@@ -1,0 +1,45 @@
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  width: 100%;
+}
+
+.filter-bar__field {
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.filter-bar__label {
+  color: var(--text, #6b6375);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.filter-bar__select {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--border, #e5e4e7);
+  border-radius: 8px;
+  color: var(--text-h, var(--text, #6b6375));
+  background: var(--bg, #fff);
+  font: inherit;
+  font-size: 14px;
+}
+
+.filter-bar__select:focus-visible {
+  border-color: var(--accent, #aa3bff);
+  outline: 3px solid var(--accent-border, rgba(170, 59, 255, 0.5));
+  outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+  .filter-bar {
+    flex-direction: column;
+    gap: 12px;
+  }
+}
