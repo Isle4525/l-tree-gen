@@ -47,7 +47,7 @@ function InspectorSection({ sectionKey, title, children }) {
         aria-expanded={isOpen}
         aria-controls={contentId}
         onClick={() => context.toggleSection(sectionKey)}
-        className="flex w-full items-center justify-between text-left text-sm font-semibold text-zinc-900 focus:outline-2 focus:outline-offset-2 focus:outline-emerald-500 dark:text-zinc-100"
+        className="flex w-full items-center justify-between text-left text-sm font-semibold text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 dark:text-zinc-100"
       >
         <span>{title}</span>
         <span aria-hidden="true" className="font-mono text-xs text-zinc-500">

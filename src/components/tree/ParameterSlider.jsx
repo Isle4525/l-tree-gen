@@ -10,6 +10,11 @@ export function ParameterSlider({
   onChange,
 }) {
   const inputId = useId();
+  const spokenUnit = unit === '°'
+    ? 'градусов'
+    : unit === 'px'
+      ? 'пикселей'
+      : 'итераций';
 
   return (
     <div className="space-y-1.5">
@@ -33,8 +38,9 @@ export function ParameterSlider({
         max={max}
         step={step}
         value={value}
+        aria-valuetext={`${value} ${spokenUnit}`}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-zinc-200 accent-emerald-600 focus:outline-2 focus:outline-offset-2 focus:outline-emerald-500 dark:bg-zinc-700"
+        className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-zinc-200 accent-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 dark:bg-zinc-700"
       />
     </div>
   );
