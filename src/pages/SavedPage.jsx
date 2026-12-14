@@ -1,33 +1,14 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchPresets } from '../api/presetsApi';
 import { PresetCard } from '../components/list/PresetCard';
 import { useApp } from '../context/AppContext';
+import { useAsync } from '../hooks/useAsync';
 
 export function SavedPage() {
   const { savedIds, toggleSaved, isSaved } = useApp();
-  const [presets, setPresets] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    fetchPresets(controller.signal)
-      .then(setPresets)
-      .catch((requestError) => {
-        if (requestError.name !== 'AbortError') {
-          setError('Could not load saved presets. Please try again later.');
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      });
-
-    return () => controller.abort();
-  }, []);
+  const { data, loading: isLoading, error: requestError } = useAsync(fetchPresets, []);
+  const presets = data ?? [];
+  const error = requestError ? 'Could not load saved presets. Please try again later.' : '';
 
   const savedPresets = presets.filter((preset) =>
     savedIds.includes(String(preset.id)),

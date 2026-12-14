@@ -1,12 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { fetchPresets } from '../api/presetsApi';
 import { FilterBar } from '../components/filter/FilterBar';
 import { PresetCard } from '../components/list/PresetCard';
 import { SearchInput } from '../components/common/SearchInput';
 import { useApp } from '../context/AppContext';
 import { useDebounce } from '../hooks/useDebounce';
+import { useAsync } from '../hooks/useAsync';
 
 const DEFAULT_SORT = 'createdAt-desc';
+const EMPTY_PRESETS = [];
 
 function getSortValue(preset, sortBy) {
   if (sortBy.startsWith('createdAt')) {
@@ -23,35 +25,13 @@ function getSortValue(preset, sortBy) {
 
 export function PresetsPage() {
   const { toggleSaved, isSaved } = useApp();
-  const [presets, setPresets] = useState([]);
+  const { data, loading: isLoading, error: requestError } = useAsync(fetchPresets, []);
+  const presets = data ?? EMPTY_PRESETS;
   const [search, setSearch] = useState('');
   const [selectedBiome, setSelectedBiome] = useState('all');
   const [sortBy, setSortBy] = useState(DEFAULT_SORT);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState('');
+  const error = requestError ? 'Could not load presets. Please try again later.' : '';
   const debouncedSearch = useDebounce(search, 250);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    fetchPresets(controller.signal)
-      .then((data) => {
-        setPresets(data);
-        setError('');
-      })
-      .catch((requestError) => {
-        if (requestError.name !== 'AbortError') {
-          setError('Could not load presets. Please try again later.');
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      });
-
-    return () => controller.abort();
-  }, []);
 
   const visiblePresets = useMemo(() => {
     const normalizedSearch = debouncedSearch.trim().toLocaleLowerCase();

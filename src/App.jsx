@@ -7,12 +7,13 @@ import { PresetsPage } from './pages/PresetsPage';
 import { SavedPage } from './pages/SavedPage';
 import { CreatePage } from './pages/CreatePage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 const EditorPage = lazy(() => import('./pages/EditorPage'));
 
 export default function App() {
   return (
-    <AppProvider>
+    <ErrorBoundary><AppProvider>
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Layout />}>
@@ -38,6 +39,6 @@ export default function App() {
           </Route>
         </Routes>
       </BrowserRouter>
-    </AppProvider>
+    </AppProvider></ErrorBoundary>
   );
 }

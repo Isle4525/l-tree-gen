@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { fetchPresetById } from '../api/presetsApi';
 import { expandLSystem } from '../utils/lsystem';
 import { TreeCanvas } from '../components/tree/TreeCanvas';
@@ -7,67 +7,36 @@ import { Inspector } from '../components/tree/Inspector';
 import { ParameterSlider } from '../components/tree/ParameterSlider';
 import { ExportModal } from '../components/modal/ExportModal';
 import { useApp } from '../context/AppContext';
-
-const FALLBACK_TEMPLATE = {
-  name: 'Процедурный образец',
-  biome: 'Custom',
-  axiom: 'X',
-  rules: {
-    X: 'F+[[X]-X]-F[-FX]+X',
-    F: 'FF',
-  },
-  angle: 25,
-  iterations: 5,
-  length: 6,
-  trunkColor: '#5c4033',
-  leafColor: '#2d6a4f',
-};
+import { DEFAULT_TREE } from '../domain/defaults';
+import { useAsync } from '../hooks/useAsync';
 
 export default function EditorPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { preferences, updatePreference, toggleSaved, isSaved } = useApp();
 
-  const [tree, setTree] = useState({ id: id || '1042', ...FALLBACK_TEMPLATE });
-  const [status, setStatus] = useState('loading');
+  const { data, loading, error } = useAsync((signal) => fetchPresetById(id, signal), [id]);
+  const tree = data ? { ...DEFAULT_TREE, ...data, seed: data.seed ?? data.id } : DEFAULT_TREE;
   const [isExportOpen, setIsExportOpen] = useState(false);
 
   useEffect(() => {
-    const controller = new AbortController();
+    if (!loading && !error && data === null) navigate('/404', { replace: true });
+  }, [data, error, loading, navigate]);
 
-    async function loadPreset() {
-      setStatus('loading');
-      try {
-        const data = await fetchPresetById(id, controller.signal);
-        if (data) {
-          setTree(data);
-        } else {
-          // Если такого ID нет в db.json, используем его как новый сид
-          setTree({ id: id || '1042', ...FALLBACK_TEMPLATE });
-        }
-        setStatus('ready');
-      } catch (err) {
-        if (err.name === 'AbortError') return;
-        // При недоступности сервера даем работать в автономном режиме по сиду
-        setTree({ id: id || '1042', ...FALLBACK_TEMPLATE });
-        setStatus('offline');
-      }
-    }
-
-    loadPreset();
-    return () => controller.abort();
-  }, [id]);
-
-  // Оптимизация F9: кэшируем тяжелую развертку строки L-системы
+  // Keep form edits reactive while preserving the loaded record as local editor state.
+  const [editedTree, setEditedTree] = useState(null);
+  const currentTree = editedTree?.id === data?.id ? editedTree : tree;
+  const changeField = (field, value) => setEditedTree((current) => ({ ...(current?.id === data?.id ? current : tree), [field]: value }));
+  const activeTree = currentTree;
   const precomputedSequence = useMemo(
-    () => expandLSystem(tree.axiom, tree.rules, tree.iterations),
-    [tree.axiom, tree.rules, tree.iterations],
+    () => expandLSystem(activeTree.axiom, activeTree.rules, activeTree.iterations),
+    [activeTree.axiom, activeTree.rules, activeTree.iterations],
   );
 
-  const updateField = (field, value) => {
-    setTree((prev) => ({ ...prev, [field]: value }));
-  };
-
-  const saved = isSaved(tree.id);
+  if (loading) return <p role="status" className="py-12 text-center">Загрузка пресета…</p>;
+  if (error) return <p role="alert" className="py-12 text-center">Не удалось загрузить пресет. Проверьте подключение к API.</p>;
+  if (!data) return null;
+  const saved = isSaved(activeTree.id);
 
   return (
     <div className="space-y-6">
@@ -80,9 +49,9 @@ export default function EditorPage() {
             ← Вернуться в каталог
           </Link>
           <h1 className="mt-1 text-2xl font-bold">
-            {tree.name}{' '}
+            {activeTree.name}{' '}
             <span className="font-mono text-base font-normal text-zinc-500">
-              #{tree.id}
+              #{activeTree.id}
             </span>
           </h1>
         </div>
@@ -91,7 +60,7 @@ export default function EditorPage() {
           <button
             type="button"
             aria-pressed={saved}
-            onClick={() => toggleSaved(tree.id)}
+            onClick={() => toggleSaved(activeTree.id)}
             className={`rounded-lg border px-4 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 ${
               saved
                 ? 'border-emerald-600 bg-emerald-700 text-white dark:bg-emerald-700'
@@ -111,12 +80,6 @@ export default function EditorPage() {
         </div>
       </div>
 
-      {status === 'offline' && (
-        <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-300">
-          Локальный API недоступен — редактор работает в автономном режиме по сиду #{tree.id}.
-        </p>
-      )}
-
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[340px_1fr]">
         <Inspector defaultOpenSections={['seed', 'geometry', 'appearance']}>
           <Inspector.Section sectionKey="seed" title="Сид генерации">
@@ -131,14 +94,14 @@ export default function EditorPage() {
                 <input
                   id="editor-seed-input"
                   type="text"
-                  value={tree.id}
-                  onChange={(e) => updateField('id', e.target.value)}
+                  value={activeTree.seed}
+                  onChange={(e) => changeField('seed', e.target.value)}
                   className="w-full rounded-lg border border-zinc-300 bg-transparent px-3 py-1.5 font-mono text-sm focus-visible:border-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 dark:border-zinc-700"
                 />
                 <button
                   type="button"
                   onClick={() =>
-                    updateField('id', String(Math.floor(1000 + Math.random() * 9000)))
+                    changeField('seed', String(Math.floor(1000 + Math.random() * 9000)))
                   }
                   className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-semibold hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 dark:border-zinc-700 dark:hover:bg-zinc-800"
                 >
@@ -151,26 +114,26 @@ export default function EditorPage() {
           <Inspector.Section sectionKey="geometry" title="Геометрия L-системы">
             <ParameterSlider
               label="Угол ветвления"
-              value={tree.angle}
+              value={activeTree.angle}
               min={5}
               max={90}
               unit="°"
-              onChange={(val) => updateField('angle', val)}
+              onChange={(val) => changeField('angle', val)}
             />
             <ParameterSlider
               label="Глубина итераций"
-              value={tree.iterations}
+              value={activeTree.iterations}
               min={1}
               max={6}
-              onChange={(val) => updateField('iterations', val)}
+              onChange={(val) => changeField('iterations', val)}
             />
             <ParameterSlider
               label="Длина сегмента"
-              value={tree.length}
+              value={activeTree.length}
               min={2}
               max={14}
               unit="px"
-              onChange={(val) => updateField('length', val)}
+              onChange={(val) => changeField('length', val)}
             />
           </Inspector.Section>
 
@@ -182,8 +145,8 @@ export default function EditorPage() {
                 </span>
                 <input
                   type="color"
-                  value={tree.trunkColor}
-                  onChange={(e) => updateField('trunkColor', e.target.value)}
+                  value={activeTree.trunkColor}
+                  onChange={(e) => changeField('trunkColor', e.target.value)}
                   className="h-9 w-full cursor-pointer rounded border border-zinc-300 bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 dark:border-zinc-700"
                 />
               </label>
@@ -194,8 +157,8 @@ export default function EditorPage() {
                 </span>
                 <input
                   type="color"
-                  value={tree.leafColor}
-                  onChange={(e) => updateField('leafColor', e.target.value)}
+                  value={activeTree.leafColor}
+                  onChange={(e) => changeField('leafColor', e.target.value)}
                   className="h-9 w-full cursor-pointer rounded border border-zinc-300 bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 dark:border-zinc-700"
                 />
               </label>
@@ -234,7 +197,7 @@ export default function EditorPage() {
             precomputedSequence={precomputedSequence}
           />
           <p className="mt-3 font-mono text-xs text-zinc-500">
-            Длина L-строки: {precomputedSequence.length.toLocaleString()} символов · Биом: {tree.biome}
+            Длина L-строки: {precomputedSequence.length.toLocaleString()} символов · Биом: {activeTree.biome}
           </p>
         </div>
       </div>
