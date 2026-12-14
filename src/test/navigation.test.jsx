@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import '@testing-library/jest-dom/vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { Layout } from '../components/layout/Layout';
+import { AppProvider } from '../context/AppProvider';
 
 const START_ROUTES = [
   '/',
@@ -19,15 +20,17 @@ function RouteContent({ title }) {
 function renderApplication(initialPath) {
   return render(
     <MemoryRouter initialEntries={[initialPath]}>
-      <Routes>
-        <Route path="/" element={<Layout />}>
-          <Route index element={<RouteContent title="Home route" />} />
-          <Route path="presets" element={<RouteContent title="Presets route" />} />
-          <Route path="saved" element={<RouteContent title="Saved route" />} />
-          <Route path="create" element={<RouteContent title="Create route" />} />
-          <Route path="tree/:id" element={<RouteContent title="Editor route" />} />
-        </Route>
-      </Routes>
+      <AppProvider>
+        <Routes>
+          <Route path="/" element={<Layout />}>
+            <Route index element={<RouteContent title="Home route" />} />
+            <Route path="presets" element={<RouteContent title="Presets route" />} />
+            <Route path="saved" element={<RouteContent title="Saved route" />} />
+            <Route path="create" element={<RouteContent title="Create route" />} />
+            <Route path="tree/:id" element={<RouteContent title="Editor route" />} />
+          </Route>
+        </Routes>
+      </AppProvider>
     </MemoryRouter>,
   );
 }
