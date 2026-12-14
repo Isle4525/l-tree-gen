@@ -1,9 +1,13 @@
+import { Link, NavLink } from 'react-router-dom'
 import './Header.css'
+
+const navLinkClassName = ({ isActive }) =>
+  isActive ? 'site-header__link is-active' : 'site-header__link'
 
 function Header() {
   return (
     <header className="site-header">
-      <a className="site-header__brand" href="#top" aria-label="Sylva — на главную">
+      <Link className="site-header__brand" to="/" aria-label="Sylva home">
         <svg
           className="site-header__logo"
           viewBox="0 0 32 32"
@@ -28,12 +32,21 @@ function Header() {
           <span className="site-header__name">Sylva</span>
           <span className="site-header__tagline">2D Tree Generator</span>
         </span>
-      </a>
+      </Link>
 
-      <nav className="site-header__nav" aria-label="Основная навигация">
-        <a className="site-header__link" href="#generator">Генератор</a>
-        <a className="site-header__link" href="#presets">Пресеты</a>
-        <a className="site-header__link" href="#about">О проекте</a>
+      <nav className="site-header__nav" aria-label="Main navigation">
+        <NavLink className={navLinkClassName} to="/" end>
+          Home
+        </NavLink>
+        <NavLink className={navLinkClassName} to="/presets">
+          Presets
+        </NavLink>
+        <NavLink className={navLinkClassName} to="/saved">
+          Saved
+        </NavLink>
+        <NavLink className={navLinkClassName} to="/create">
+          Create
+        </NavLink>
       </nav>
     </header>
   )
