@@ -1,4 +1,12 @@
-import './FilterBar.css'
+import './FilterBar.css';
+
+const SORT_OPTIONS = [
+  { value: 'createdAt-desc', label: 'Newest first' },
+  { value: 'createdAt-asc', label: 'Oldest first' },
+  { value: 'likes-desc', label: 'Most popular' },
+  { value: 'name-asc', label: 'Name A-Z' },
+  { value: 'name-desc', label: 'Name Z-A' },
+];
 
 export function FilterBar({
   selectedBiome,
@@ -8,6 +16,7 @@ export function FilterBar({
   presets = [],
 }) {
   const biomes = [...new Set(presets.map((preset) => preset.biome).filter(Boolean))]
+    .sort((first, second) => first.localeCompare(second));
 
   return (
     <div className="filter-bar">
@@ -19,10 +28,10 @@ export function FilterBar({
           className="filter-bar__select"
           id="preset-biome-filter"
           aria-label="Filter presets by biome"
-          value={selectedBiome}
+          value={selectedBiome || 'all'}
           onChange={(event) => onBiomeChange?.(event.target.value)}
         >
-          <option value="">All biomes</option>
+          <option value="all">All biomes</option>
           {biomes.map((biome) => (
             <option key={biome} value={biome}>
               {biome}
@@ -42,13 +51,13 @@ export function FilterBar({
           value={sortBy}
           onChange={(event) => onSortChange?.(event.target.value)}
         >
-          <option value="createdAt-desc">Newest first</option>
-          <option value="createdAt-asc">Oldest first</option>
-          <option value="likes-desc">Most popular</option>
-          <option value="name-asc">Name A-Z</option>
-          <option value="name-desc">Name Z-A</option>
+          {SORT_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
         </select>
       </div>
     </div>
-  )
+  );
 }

@@ -1,4 +1,4 @@
-import './SearchInput.css'
+import './SearchInput.css';
 
 export function SearchInput({
   value = '',
@@ -39,5 +39,5 @@ export function SearchInput({
         </button>
       )}
     </div>
-  )
+  );
 }
