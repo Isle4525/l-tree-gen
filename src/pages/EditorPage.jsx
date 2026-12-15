@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
 import { fetchPresetById } from '../api/presetsApi';
 import { expandLSystem } from '../utils/lsystem';
 import { TreeCanvas } from '../components/tree/TreeCanvas';
@@ -13,20 +13,23 @@ import { useAsync } from '../hooks/useAsync';
 export default function EditorPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { preferences, updatePreference, toggleSaved, isSaved } = useApp();
 
   const { data, loading, error } = useAsync((signal) => fetchPresetById(id, signal), [id]);
-  const tree = data ? { ...DEFAULT_TREE, ...data, seed: data.seed ?? data.id } : DEFAULT_TREE;
+  const navigationTree = location.state?.tree?.id === id ? location.state.tree : null;
+  const sourceTree = data ?? navigationTree;
+  const tree = sourceTree ? { ...DEFAULT_TREE, ...sourceTree, seed: sourceTree.seed ?? sourceTree.id } : DEFAULT_TREE;
   const [isExportOpen, setIsExportOpen] = useState(false);
 
   useEffect(() => {
-    if (!loading && !error && data === null) navigate('/404', { replace: true });
-  }, [data, error, loading, navigate]);
+    if (!loading && !error && data === null && !navigationTree) navigate('/404', { replace: true });
+  }, [data, error, loading, navigate, navigationTree]);
 
   // Keep form edits reactive while preserving the loaded record as local editor state.
   const [editedTree, setEditedTree] = useState(null);
-  const currentTree = editedTree?.id === data?.id ? editedTree : tree;
-  const changeField = (field, value) => setEditedTree((current) => ({ ...(current?.id === data?.id ? current : tree), [field]: value }));
+  const currentTree = editedTree && editedTree.id === tree.id ? editedTree : tree;
+  const changeField = (field, value) => setEditedTree((current) => ({ ...(current && current.id === tree.id ? current : tree), [field]: value }));
   const activeTree = currentTree;
   const precomputedSequence = useMemo(
     () => expandLSystem(activeTree.axiom, activeTree.rules, activeTree.iterations),
@@ -34,8 +37,8 @@ export default function EditorPage() {
   );
 
   if (loading) return <p role="status" className="py-12 text-center">Загрузка пресета…</p>;
-  if (error) return <p role="alert" className="py-12 text-center">Не удалось загрузить пресет. Проверьте подключение к API.</p>;
-  if (!data) return null;
+  if (error && !navigationTree) return <p role="alert" className="py-12 text-center">Не удалось загрузить пресет. Проверьте подключение к API.</p>;
+  if (!sourceTree) return null;
   const saved = isSaved(activeTree.id);
 
   return (
@@ -190,7 +193,7 @@ export default function EditorPage() {
 
         <div className="flex flex-col items-center justify-center rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
           <TreeCanvas
-            config={tree}
+            config={activeTree}
             size={420}
             showGrid={preferences.showGrid}
             pixelArt={preferences.pixelArt}
@@ -205,7 +208,7 @@ export default function EditorPage() {
       <ExportModal
         isOpen={isExportOpen}
         onClose={() => setIsExportOpen(false)}
-        config={tree}
+        config={activeTree}
         pixelArt={preferences.pixelArt}
       />
     </div>
