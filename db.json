@@ -215,6 +215,25 @@
       "likes": 8,
       "createdAt": "2026-01-23",
       "seed": "4094"
+    },
+    {
+      "name": "a",
+      "biome": "a",
+      "axiom": "X",
+      "rules": {
+        "X": "F+[[X]-X]-F[-FX]+X",
+        "F": "FF"
+      },
+      "length": 6,
+      "angle": 25,
+      "iterations": 5,
+      "trunkColor": "#5c4033",
+      "leafColor": "#2d6a4f",
+      "seed": "1306",
+      "likes": 0,
+      "createdAt": "2026-12-15T03:35:53.522Z",
+      "id": "y5lX7TTEAps"
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }

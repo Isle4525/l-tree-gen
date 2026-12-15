@@ -57,6 +57,7 @@ export function HomePage() {
 
           <Link
             to={`/tree/${tree.id}`}
+            state={{ tree }}
             className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold transition hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800"
           >
             Открыть в редакторе
